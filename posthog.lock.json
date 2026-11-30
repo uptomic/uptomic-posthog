@@ -1,16 +1,16 @@
 {
   "candidateImages": {
-    "mcp": "ghcr.io/uptomic/posthog-railway/mcp:sha-89d1e6e7a0c0"
+    "mcp": "ghcr.io/uptomic/posthog-railway/mcp:sha-2f8698be9632"
   },
   "supportingImages": {
     "gateway": "docker.io/library/caddy@sha256:5f5c8640aae01df9654968d946d8f1a56c497f1dd5c5cda4cf95ab7c14d58648"
   },
   "officialImages": {
     "main": {
-      "createdAt": "2026-11-29T01:32:55.449810889Z",
-      "digest": "sha256:7d14a2bf7d14dc7b2e1d9273b0a2b6d289b70d4396cd8cddacb69f2a9ebd15c9",
-      "image": "ghcr.io/posthog/posthog@sha256:7d14a2bf7d14dc7b2e1d9273b0a2b6d289b70d4396cd8cddacb69f2a9ebd15c9",
-      "revision": "89d1e6e7a0c050056b39834de21fb65a13aa91e2",
+      "createdAt": "2026-11-30T02:21:46.268133667Z",
+      "digest": "sha256:90b4f80e7052e2d4c9dd3d2f593739976bd9c38cde6152bf20238a3e3cec02f5",
+      "image": "ghcr.io/posthog/posthog@sha256:90b4f80e7052e2d4c9dd3d2f593739976bd9c38cde6152bf20238a3e3cec02f5",
+      "revision": "2f8698be963279162dec38b23511cadad099d6aa",
       "source": "https://github.com/PostHog/posthog"
     },
     "capture": {
@@ -49,10 +49,10 @@
       "source": "https://github.com/PostHog/posthog"
     },
     "node": {
-      "createdAt": "2026-11-28T20:39:34.323466283Z",
-      "digest": "sha256:e3a9a14c46449c63bd95b7894089455b7da1512c257143002e0b272495317b9d",
-      "image": "ghcr.io/posthog/posthog-node@sha256:e3a9a14c46449c63bd95b7894089455b7da1512c257143002e0b272495317b9d",
-      "revision": "46ad4941d62c416fa89e682783d144af142bc457",
+      "createdAt": "2026-11-29T20:19:45.985282213Z",
+      "digest": "sha256:1c7b69c4df321f1fc011a8ead540da919157e5be8cfc52677a0e1220baa3e954",
+      "image": "ghcr.io/posthog/posthog-node@sha256:1c7b69c4df321f1fc011a8ead540da919157e5be8cfc52677a0e1220baa3e954",
+      "revision": "bb45924e3587696a1619fd5375812e98c2b92fe7",
       "source": "https://github.com/PostHog/posthog"
     },
     "personhog-replica": {
@@ -100,8 +100,8 @@
       "source": "https://github.com/PostHog/posthog"
     }
   },
-  "resolvedAt": "2026-11-29T02:26:55.041Z",
+  "resolvedAt": "2026-11-30T02:28:08.705Z",
   "schemaVersion": 1,
-  "upstreamCommit": "89d1e6e7a0c050056b39834de21fb65a13aa91e2",
+  "upstreamCommit": "2f8698be963279162dec38b23511cadad099d6aa",
   "upstreamRepository": "PostHog/posthog"
 }
