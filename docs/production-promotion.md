@@ -84,8 +84,11 @@ data because the inherited deployment predates the current candidate by several 
    that no writer deployment remains running before taking the final logical metadata dump. Do not
    treat `region=0` scaling as a pause: Railway removes that region configuration and can fall back
    to `us-west2=1`, leaving a writer running.
-3. If the candidate changes the ClickHouse engine, deploy the candidate ClickHouse image on the
-   existing volume first, with writers still paused. Confirm `SELECT version()` returns the
+3. If the candidate changes the ClickHouse engine, first wait until ClickHouse's Kafka consumer
+   groups show zero lag with writers paused. Then take a second named ClickHouse volume backup
+   and save each ClickHouse consumer group's per-topic, per-partition committed offsets with it.
+   This pair is the rollback boundary. Then deploy the candidate ClickHouse image on the
+   existing volume, with writers still paused. Confirm `SELECT version()` returns the
    candidate's recorded base version and that the server is ready before any migration runs.
    Upstream's minimum engine follows its fork, so migrations must not run on the old engine.
 4. For the inherited pre-0210 ClickHouse ledger, run both locked bridge images in order. Then run
@@ -142,10 +145,10 @@ unrelated application services as part of this correction.
 - If migrations remain backward compatible, redeploy the recorded prior application bundle.
 - If migrations are not backward compatible, stop writers, restore the named PostgreSQL backup or
   PITR sibling, restore any affected ClickHouse/object-storage volume, and redeploy the prior bundle.
-- After a ClickHouse engine upgrade, roll ClickHouse back by restoring its pre-promotion volume
-  backup with the prior image, not by redeploying the prior image on the upgraded volume. Kafka
-  keeps the consumer offsets ClickHouse committed after that backup, so events ingested after it
-  are not re-consumed. Before restoring, record each ClickHouse Kafka consumer group's offsets and
-  either reset them to the backup boundary (taken while writers were paused) or accept and record
-  the events lost in that window.
+- After a ClickHouse engine upgrade, roll ClickHouse back by restoring the boundary backup from
+  production step 3 with the prior image, not by redeploying the prior image on the upgraded
+  volume. Kafka keeps the offsets ClickHouse committed after that backup, so events ingested
+  later would be skipped. While ClickHouse's consumers are stopped, reset each consumer group to
+  the offsets saved with the backup so the restored server re-consumes them. If Kafka no longer
+  retains those events, record the lost window.
 - Do not partially roll back one PostHog application service.
