@@ -170,10 +170,14 @@ unchanged upstream UDF wrappers, binaries and versioned subdirectories in
 in the single release-owned runtime XML. Do not copy executables into a production data volume
 or change saved insights to bypass a missing `aggregate_funnel` executable.
 
-`images/clickhouse-base.json` pins the engine independently from application upgrades. Its
-26.6.2.158 index was verified to have exactly the same first eleven filesystem layers as the
-previous production candidate. A new upstream engine version stops the build for a separately
-reviewed data-service upgrade. The candidate records this base plus a fingerprint of every
+`images/clickhouse-base.json` pins the engine independently from application upgrades. Since
+upstream PR #137911 (2026-11-18), PostHog runs its own ClickHouse build,
+`ghcr.io/posthog/clickhouse-posthog`, which carries fixes not yet in a ClickHouse release.
+The base is that image at `26.9.5.2-posthog-c73aad4ad67d`, pinned by index digest. Its
+`SELECT version()` returns the full fork tag, which the workflow compares with the tag in
+upstream's `docker-compose.base.yml`. The previous base was the official
+`clickhouse/clickhouse-server` 26.6.2.158 image. A new upstream engine version stops the build
+for a separately reviewed data-service upgrade. The candidate records this base plus a fingerprint of every
 owned ClickHouse image input and the upstream commit. Missing/stale fingerprints block plan
 generation and force the scheduled candidate build; finalization rejects changed inputs.
 
@@ -213,10 +217,20 @@ bounded recovery, no PID/OOM exhaustion, and kernel `pids.peak < 950` under `--p
 Individual commands and the whole test have deadlines; only its own containers and volumes
 are removed. No production data or settings are touched by this test.
 
+ClickHouse 26.9 changed how schedule pools start. Each pool now begins with
+`background_schedule_pool_initial_size` threads (16) and grows on demand up to its cap, borrowing
+from the global pool only while it has work. Measured on the candidate fixture, idle global
+occupancy stayed at about 160 threads whether the buffer-flush pool was 16 or 200, where the 26.6
+baseline held 367 and 551. The fixture-only override `--background_schedule_pool_initial_size=1000`
+on the candidate starts every pool at its cap, which restores 26.6's occupancy (382 and 566; the
+extra 16 is 26.9's new streaming pool) and lets the unchanged calibration reach about 480 active
+workers. This models the fully grown production state as a worst case. It is not baked into the
+image, and the baseline run and every RED/GREEN threshold are unchanged.
+
 Pressure metrics are sampled independently every 500 ms through a fixture-only Prometheus
 listener on port 9363, reached at that owned container's private Docker bridge address without
-publishing a host port. The exact engine's [metrics handler](https://github.com/ClickHouse/ClickHouse/blob/v26.6.2.158-stable/src/Server/PrometheusRequestHandler.cpp)
-reads [atomic CurrentMetrics gauges](https://github.com/ClickHouse/ClickHouse/blob/v26.6.2.158-stable/src/Server/PrometheusMetricsWriter.cpp)
+publishing a host port. The exact engine's [metrics handler](https://github.com/ClickHouse/ClickHouse/blob/v26.9.5.2-stable/src/Server/PrometheusRequestHandler.cpp)
+reads [atomic CurrentMetrics gauges](https://github.com/ClickHouse/ClickHouse/blob/v26.9.5.2-stable/src/Server/PrometheusMetricsWriter.cpp)
 without submitting SQL/global-pool work. Other metric families are disabled. This avoids
 relying on `system.metric_log` flushing during the very stall under test; it still requires
 available HTTP/PID resources. Missing, malformed or failed scrapes fail the gate; samples use
@@ -226,9 +240,9 @@ watchdog runs concurrently and cannot delay this observer. None of these listene
 is baked into the production image.
 
 Worker parallelism is measured using `QueryPipelineExecutorThreadsActive`, the active-job
-counter on the exact engine's [pipeline executor pool](https://github.com/ClickHouse/ClickHouse/blob/v26.6.2.158-stable/src/Processors/Executors/PipelineExecutor.cpp).
+counter on the exact engine's [pipeline executor pool](https://github.com/ClickHouse/ClickHouse/blob/v26.9.5.2-stable/src/Processors/Executors/Runtime/PipelineExecutor.cpp).
 `QueryThread` is retained only as a protocol-handler diagnostic: the native
-[TCP handler](https://github.com/ClickHouse/ClickHouse/blob/v26.6.2.158-stable/src/Server/TCPHandler.cpp)
+[TCP handler](https://github.com/ClickHouse/ClickHouse/blob/v26.9.5.2-stable/src/Server/TCPHandler.cpp)
 increments it once per query, so stalled watchdogs can inflate it without proving parallel
 workers. Before either image's pressure load, `EXPLAIN PIPELINE` must show eight number,
 filter and aggregation streams. Actual candidate execution must still show at least sixteen

@@ -69,8 +69,8 @@ describe("ClickHouse immutable executable assets", () => {
       .update(await Bun.file(new URL(`../images/${name}`, import.meta.url)).bytes()).digest("hex")]));
     const expected = createHash("sha256").update(JSON.stringify({ upstreamCommit: lock.upstreamCommit, files })).digest("hex");
     expect(clickhouseBuildProvenance(lock)).toEqual({
-      baseImage: "docker.io/clickhouse/clickhouse-server@sha256:95f7cbf466dba734947775eb74808a13a3558e4398666ea6b1d992af85b9740d",
-      baseVersion: "26.6.2.158", fingerprintSha256: expected,
+      baseImage: "ghcr.io/posthog/clickhouse-posthog@sha256:feac30bb98c5e66f70c88ecfa2669018ac96d251c1ac54960177500970543138",
+      baseVersion: "26.9.5.2-posthog-c73aad4ad67d", fingerprintSha256: expected,
     });
     expect(clickhouseCandidateTag(lock)).toBe(`sha-${lock.upstreamCommit.slice(0, 12)}-bundle-${expected.slice(0, 16)}`);
     expect(clickhouseBuildProvenance({ upstreamCommit: "f".repeat(40) }).fingerprintSha256).not.toBe(expected);

@@ -9,7 +9,7 @@ export const clickhouseBuildFiles = [
 ] as const;
 
 export function clickhouseBuildProvenance(lock: Pick<PosthogLock, "upstreamCommit">): CandidateRelease["clickhouseBuild"] {
-  if (!/^docker\.io\/clickhouse\/clickhouse-server@sha256:[0-9a-f]{64}$/.test(base.image)) {
+  if (!/^ghcr\.io\/posthog\/clickhouse-posthog@sha256:[0-9a-f]{64}$/.test(base.image)) {
     throw new Error("ClickHouse base must be pinned by immutable digest");
   }
   const files = clickhouseBuildFiles.map((name) => [name, createHash("sha256")

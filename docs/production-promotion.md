@@ -29,6 +29,11 @@ pinned image, without upgrading a component or adding another service.
   image using `/migrations/bin/migrate-entry cyclotron-node` with
   `CYCLOTRON_NODE_DATABASE_URL` set; `DATABASE_URL` alone is ignored by this entrypoint.
 - The current application bundle and every current service image digest are recorded for rollback.
+- When the candidate changes the ClickHouse engine (for example 26.6.2.158 to the PostHog
+  `26.9.5.2-posthog-c73aad4ad67d` build), the restore-based rehearsal has started the candidate
+  ClickHouse on a copy of the production volume, completed migrations and refreshed saved
+  funnels. A newer engine can write data parts and metadata that the previous engine cannot
+  read, so starting the previous engine on an upgraded volume is not a supported rollback.
 
 The fresh-schema canary is necessary but not sufficient for production. Promotion also requires a
 restore-based rehearsal against representative production PostgreSQL, ClickHouse, and object-storage
@@ -133,4 +138,6 @@ unrelated application services as part of this correction.
 - If migrations remain backward compatible, redeploy the recorded prior application bundle.
 - If migrations are not backward compatible, stop writers, restore the named PostgreSQL backup or
   PITR sibling, restore any affected ClickHouse/object-storage volume, and redeploy the prior bundle.
+- After a ClickHouse engine upgrade, roll ClickHouse back by restoring its pre-promotion volume
+  backup with the prior image, not by redeploying the prior image on the upgraded volume.
 - Do not partially roll back one PostHog application service.

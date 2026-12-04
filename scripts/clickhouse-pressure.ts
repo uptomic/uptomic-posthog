@@ -84,7 +84,7 @@ async function ready(): Promise<void> {
   }
   throw new Error(`${stage}: server not ready`);
 }
-async function create(image: string, bufferThreads: number): Promise<void> {
+async function create(image: string, bufferThreads: number, kind: PressureReceipt["kind"]): Promise<void> {
   assert.ok(container && volume);
   // These overrides exist only on this disposable command line, never in an
   // image. Soft-limit 48 reproduces production on GitHub's smaller CPU runner.
@@ -94,6 +94,9 @@ async function create(image: string, bufferThreads: number): Promise<void> {
     "-e", "CLICKHOUSE_USER=clickhouse", "-e", "CLICKHOUSE_PASSWORD=test-only", "-e", "KAFKA_HOSTS=localhost:9092",
     image, "clickhouse", "su", "clickhouse", "clickhouse-server", "--config-file=/etc/clickhouse-server/config.xml", "--",
     `--background_buffer_flush_schedule_pool_size=${bufferThreads}`,
+    // 26.9 starts each schedule pool with 16 threads and grows it on demand. Starting every pool
+    // at its cap reproduces the fully grown production occupancy the baseline engine had at boot.
+    ...(kind === "candidate" ? ["--background_schedule_pool_initial_size=1000"] : []),
     "--concurrent_threads_soft_limit_num=48", "--concurrent_threads_soft_limit_ratio_to_cores=0",
     // Dedicated native HTTP handler reads CurrentMetrics atomics without SQL or
     // GlobalThreadPool work. Only this fixture enables it; no host port is published.
@@ -123,7 +126,7 @@ async function run(image: string, kind: PressureReceipt["kind"]): Promise<void> 
   let bufferThreads = 16;
   let active = 0;
   for (let attempt = 0; attempt < 3; attempt++) {
-    await create(image, bufferThreads);
+    await create(image, bufferThreads, kind);
     assert.equal(await query(constantSql), "1", "UDF fixture invalid before pressure");
     await Bun.sleep(1500);
     active = (await metrics()).GlobalThreadActive;
