@@ -77,7 +77,8 @@ data because the inherited deployment predates the current candidate by several 
    schedules alone hold about 13, so a manual backup is refused while the volume is at the limit.
    Before the window, list each volume's backups (`volumeInstanceBackupList`) and delete the
    oldest scheduled backups (`volumeInstanceBackupDelete`, one at a time) until there are at
-   most 9. Keep the newest daily backup and the previous promotion's manual backup until this
+   most 9. When the candidate changes the ClickHouse engine, leave at most 8 on the ClickHouse
+   volume, because step 3 takes a second backup there. Keep the newest daily backup and the previous promotion's manual backup until this
    one is created. After this promotion is accepted, delete the previous promotion's manual
    backup, because manual backups never expire.
 2. Record the active writer deployment IDs, explicitly remove those active deployments, and verify
