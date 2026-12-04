@@ -218,8 +218,9 @@ Individual commands and the whole test have deadlines; only its own containers a
 are removed. No production data or settings are touched by this test.
 
 ClickHouse 26.9 changed how schedule pools start. Each pool now begins with
-`background_schedule_pool_initial_size` threads (16) and grows on demand up to its cap, borrowing
-from the global pool only while it has work. Measured on the candidate fixture, idle global
+`background_schedule_pool_initial_size` threads (16) and grows on demand up to its cap, taking
+threads from the global pool as it grows. A grown pool keeps its threads until shutdown, so
+occupancy after a burst stays at the grown level. Measured on the candidate fixture, idle global
 occupancy stayed at about 160 threads whether the buffer-flush pool was 16 or 200, where the 26.6
 baseline held 367 and 551. The fixture-only override `--background_schedule_pool_initial_size=1000`
 on the candidate starts every pool at its cap, which restores 26.6's occupancy (382 and 566; the

@@ -84,27 +84,31 @@ data because the inherited deployment predates the current candidate by several 
    that no writer deployment remains running before taking the final logical metadata dump. Do not
    treat `region=0` scaling as a pause: Railway removes that region configuration and can fall back
    to `us-west2=1`, leaving a writer running.
-3. For the inherited pre-0210 ClickHouse ledger, run both locked bridge images in order. Then run
+3. If the candidate changes the ClickHouse engine, deploy the candidate ClickHouse image on the
+   existing volume first, with writers still paused. Confirm `SELECT version()` returns the
+   candidate's recorded base version and that the server is ready before any migration runs.
+   Upstream's minimum engine follows its fork, so migrations must not run on the old engine.
+4. For the inherited pre-0210 ClickHouse ledger, run both locked bridge images in order. Then run
    migrations with the locked upstream main image. Keep writers paused until all three jobs succeed.
-4. Run the locked SQLx Cyclotron migration against the isolated `cyclotron_node` database using
+5. Run the locked SQLx Cyclotron migration against the isolated `cyclotron_node` database using
    `CYCLOTRON_NODE_DATABASE_URL`, not `DATABASE_URL` alone.
-5. Deploy the application bundle in dependency order: data dependencies, PersonHog Replica,
+6. Deploy the application bundle in dependency order: remaining data dependencies, PersonHog Replica,
    PersonHog Router, Web and workers, Node CDP services including both session-recording modes, then
    ingestion/query services and the Caddy gateway. The candidate Node overlay keeps the official image's built-in
    command; service behavior is selected through documented environment variables. Supply all
    [Livestream settings](livestream.md) formerly injected by the legacy wrapper.
-6. Keep `Capture` as the gateway and `PostHog-Capture-Backend` as the official capture service. Set
+7. Keep `Capture` as the gateway and `PostHog-Capture-Backend` as the official capture service. Set
    Web, Worker, and Temporal Django Worker `CAPTURE_INTERNAL_URL` to the backend and
    `CAPTURE_REPLAY_INTERNAL_URL` to Replay Capture. Move `posthog.uptomic.com` to the gateway and
    update its Cloudflare CNAME while preserving proxying; do not change Career Mentor SDK settings.
    Preserve managed challenges for application/UI paths while excluding the
    [documented SDK and health paths](gateway.md#cloudflare-sdk-and-health-exceptions).
-7. Set MCP runtime `PORT` and all of its Railway generated/custom domain target ports to 3000; do
+8. Set MCP runtime `PORT` and all of its Railway generated/custom domain target ports to 3000; do
    not retain the inherited 8080 domain target.
-8. Apply the explicit IPv6 listener settings in the plan and verify every
+9. Apply the explicit IPv6 listener settings in the plan and verify every
    [private dependency path](private-networking.md). A public `/_livez` 200 is not private-connectivity
    proof; PersonHog gRPC and its IPv4-only metrics/readiness listeners are separate checks.
-9. Verify public health, event capture, query results, feature flags, replay, authenticated PostHog,
+10. Verify public health, event capture, query results, feature flags, replay, authenticated PostHog,
    MCP, and Pulse's governed PostHog aggregate before leaving the window. For Pulse, run the
    released Pulse sync-worker PostHog client itself, read-only with its production `/pulse/sync-worker`
    variables, for the previous report date: the daily aggregate, inactivity churn and one navigation
@@ -139,5 +143,9 @@ unrelated application services as part of this correction.
 - If migrations are not backward compatible, stop writers, restore the named PostgreSQL backup or
   PITR sibling, restore any affected ClickHouse/object-storage volume, and redeploy the prior bundle.
 - After a ClickHouse engine upgrade, roll ClickHouse back by restoring its pre-promotion volume
-  backup with the prior image, not by redeploying the prior image on the upgraded volume.
+  backup with the prior image, not by redeploying the prior image on the upgraded volume. Kafka
+  keeps the consumer offsets ClickHouse committed after that backup, so events ingested after it
+  are not re-consumed. Before restoring, record each ClickHouse Kafka consumer group's offsets and
+  either reset them to the backup boundary (taken while writers were paused) or accept and record
+  the events lost in that window.
 - Do not partially roll back one PostHog application service.
