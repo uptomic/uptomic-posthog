@@ -135,7 +135,7 @@ jobs:
         env:
           EXPECTED_VERSION: ${{ needs.resolve.outputs.clickhouse_base_version }}
         run: |
-          version="$(sed -nE 's/.*clickhouse\/clickhouse-server:([^} ]+).*/\1/p' posthog/docker-compose.base.yml | head -n 1)"
+          version="$(sed -nE 's/.*ghcr\.io\/posthog\/clickhouse-posthog:([^} ]+).*/\1/p' posthog/docker-compose.base.yml | head -n 1)"
           test "$version" = "$EXPECTED_VERSION"
       - id: existing
         name: Reuse an existing immutable candidate

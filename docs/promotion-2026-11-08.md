@@ -213,7 +213,7 @@ returned 200.
 - `/s/` replay 200, then a row in `session_replay_events`.
 - MCP `mcp.posthog.uptomic.com`: `initialize` succeeded, `exec` `project-get` returned the
   project, and a bounded `query-trends` aggregate returned results.
-- **Missed: Pulse's PostHog read was not tested.** Runbook step 9 requires Pulse's governed
+- **Missed: Pulse's PostHog read was not tested.** Runbook step 9 (step 10 since the 26.9 engine step was added) requires Pulse's governed
   aggregate. Only `query-trends` was checked, but Pulse also reads through MCP `execute-sql`, whose
   output this bundle changed from a table string to a JSON envelope. Pulse's strict decoder rejected
   it, and every hourly production sync from 2026-11-08 ~10:03 UTC failed with
