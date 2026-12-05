@@ -50,7 +50,7 @@ describe("Railway private Redis IPv6 compatibility", () => {
 
 describe("immutable Node release contract", () => {
   test("fingerprints the official base and every executable overlay input", async () => {
-    const files = ["Dockerfile", "apply-overlay.cjs", "guard.json", "railway-redis-options.cjs", "janitor-pool-errors.cjs", "cymbal-dns.cjs"];
+    const files = ["Dockerfile", "apply-overlay.cjs", "guard.json", "railway-redis-options.cjs", "cymbal-dns.cjs"];
     const hashes = await Promise.all(files.map(async (name) => [
       name, createHash("sha256").update(await Bun.file(new URL(`../images/node/${name}`, import.meta.url)).text()).digest("hex"),
     ]));
@@ -122,7 +122,7 @@ describe("immutable Node release contract", () => {
 
 describe("guarded shared-client overlay", () => {
   const originalFunction = [
-    "async function createRedisClient(url, options, connectionName) {",
+    "async function createRedisClient(url, options, connectionName, exitOnRepeatedErrors = true) {",
     "    const redis = new ioredis_1.default(url, {",
     "        ...options,",
     "        maxRetriesPerRequest: -1,",

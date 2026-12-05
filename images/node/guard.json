@@ -1,12 +1,7 @@
 {
   "schemaVersion": 1,
-  "ioredisVersion": "4.28.5",
-  "functionSha256": "05a1f28daa71bf4d6f0972d875f0f3a938a815d5f354366839a804479c84f6e5",
-  "janitor": {
-    "pgVersion": "8.10.0",
-    "pgPoolVersion": "3.6.0",
-    "constructorSha256": "ae1524b566f11e5541e0a67201d0d617fbf89f7857ee5ef786f036c1882b17d9"
-  },
+  "ioredisVersion": "4.31.0",
+  "functionSha256": "2638cf94ff1b1fa977f77918e70b9cd062d17502c06e44cd147f9f7ea5780b96",
   "cymbal": {
     "dnsFunctionSha256": "662d6b79e928f510e8d1d06583b1d7dc7510ab9e2ed11ce5e7ecf8f07ac72119"
   }
