@@ -1,44 +1,44 @@
 {
   "candidateImages": {
-    "mcp": "ghcr.io/uptomic/posthog-railway/mcp:sha-de940d251633"
+    "mcp": "ghcr.io/uptomic/posthog-railway/mcp:sha-fdcdc078d73b"
   },
   "supportingImages": {
     "gateway": "docker.io/library/caddy@sha256:5f5c8640aae01df9654968d946d8f1a56c497f1dd5c5cda4cf95ab7c14d58648"
   },
   "officialImages": {
     "main": {
-      "createdAt": "2026-12-05T02:13:54.099324524Z",
-      "digest": "sha256:a130c8e720702a6bc8dbd08f1297859009fbcc374c9f7104f69f7b8e98fc61a0",
-      "image": "ghcr.io/posthog/posthog@sha256:a130c8e720702a6bc8dbd08f1297859009fbcc374c9f7104f69f7b8e98fc61a0",
-      "revision": "d343cf469f491dc5ceb4b55f1c008ab9c3473548",
+      "createdAt": "2026-12-06T01:35:32.591825349Z",
+      "digest": "sha256:267ca98011900a6135d34bcb0be98672a0e7039d1fb9ee24589307e18e58d194",
+      "image": "ghcr.io/posthog/posthog@sha256:267ca98011900a6135d34bcb0be98672a0e7039d1fb9ee24589307e18e58d194",
+      "revision": "fdcdc078d73b857729615a0c40548ce34c760679",
       "source": "https://github.com/PostHog/posthog"
     },
     "capture": {
-      "createdAt": "2026-12-04T15:46:18.435255941Z",
-      "digest": "sha256:a16c4e2e3b3c6d5f452ea81597ba9dd3caa806eab5deef03b46fe81802bc0e0e",
-      "image": "ghcr.io/posthog/posthog/capture@sha256:a16c4e2e3b3c6d5f452ea81597ba9dd3caa806eab5deef03b46fe81802bc0e0e",
-      "revision": "a3866d5d8dbfd24addc5e0d6664f90c65bced3cf",
+      "createdAt": "2026-12-05T12:39:36.776022173Z",
+      "digest": "sha256:4a16f1e5968dbc21821372eafbb1f3ecb47f5116f537f98cc5e634e965b2897c",
+      "image": "ghcr.io/posthog/posthog/capture@sha256:4a16f1e5968dbc21821372eafbb1f3ecb47f5116f537f98cc5e634e965b2897c",
+      "revision": "df1ac54c7f266f106f6c5a0ce15fd801c95e6454",
       "source": "https://github.com/PostHog/posthog"
     },
     "cymbal": {
-      "createdAt": "2026-12-04T17:32:05.33828333Z",
-      "digest": "sha256:ecdbbc23510ab47bb1cbb0dfa66b04d976a03e197210cebbee0481c4cbc0568b",
-      "image": "ghcr.io/posthog/posthog/cymbal@sha256:ecdbbc23510ab47bb1cbb0dfa66b04d976a03e197210cebbee0481c4cbc0568b",
-      "revision": "a3866d5d8dbfd24addc5e0d6664f90c65bced3cf",
+      "createdAt": "2026-12-05T12:41:27.669981913Z",
+      "digest": "sha256:b0054adb6a817413044429c0d86281779a2b528f4ffa213c638fa6fec1eac8cd",
+      "image": "ghcr.io/posthog/posthog/cymbal@sha256:b0054adb6a817413044429c0d86281779a2b528f4ffa213c638fa6fec1eac8cd",
+      "revision": "cde3e1d4695ba22b44c4b63f6e7ef3f1ae044850",
       "source": "https://github.com/PostHog/posthog"
     },
     "feature-flags": {
-      "createdAt": "2026-12-04T20:40:26.021974157Z",
-      "digest": "sha256:a2ef413f356ea57eb6805225beec5c2983ed2d7ec441966fb0f6c0ed37adbb5f",
-      "image": "ghcr.io/posthog/posthog/feature-flags@sha256:a2ef413f356ea57eb6805225beec5c2983ed2d7ec441966fb0f6c0ed37adbb5f",
-      "revision": "a3866d5d8dbfd24addc5e0d6664f90c65bced3cf",
+      "createdAt": "2026-12-05T12:40:25.680157767Z",
+      "digest": "sha256:fe6fd25889a8f04f1a310235553087e874218a40424437cc48d18e64ba413b34",
+      "image": "ghcr.io/posthog/posthog/feature-flags@sha256:fe6fd25889a8f04f1a310235553087e874218a40424437cc48d18e64ba413b34",
+      "revision": "cde3e1d4695ba22b44c4b63f6e7ef3f1ae044850",
       "source": "https://github.com/PostHog/posthog"
     },
     "hypercache-server": {
       "createdAt": "2026-12-02T03:46:17.876610789Z",
-      "digest": "sha256:987d5da46c955b6a3011d21837e3fb7b47a4dd9e68e322531331cfbe8638afb6",
-      "image": "ghcr.io/posthog/posthog/hypercache-server@sha256:987d5da46c955b6a3011d21837e3fb7b47a4dd9e68e322531331cfbe8638afb6",
-      "revision": "a3866d5d8dbfd24addc5e0d6664f90c65bced3cf",
+      "digest": "sha256:9dbe4d74482491d4c8277328fad2f5c7cb78ceb47a273691125f3d3dbc34dcc2",
+      "image": "ghcr.io/posthog/posthog/hypercache-server@sha256:9dbe4d74482491d4c8277328fad2f5c7cb78ceb47a273691125f3d3dbc34dcc2",
+      "revision": "cde3e1d4695ba22b44c4b63f6e7ef3f1ae044850",
       "source": "https://github.com/PostHog/posthog"
     },
     "livestream": {
@@ -49,38 +49,38 @@
       "source": "https://github.com/PostHog/posthog"
     },
     "node": {
-      "createdAt": "2026-12-04T20:59:42.964021261Z",
-      "digest": "sha256:5c4b76320689ed1f2b29ad4505b30ef2420113ee59de02784d42120c8eec4910",
-      "image": "ghcr.io/posthog/posthog-node@sha256:5c4b76320689ed1f2b29ad4505b30ef2420113ee59de02784d42120c8eec4910",
-      "revision": "0608634bca9bfcaddae53e7da54ea39a9dc415fd",
+      "createdAt": "2026-12-05T21:04:25.140443707Z",
+      "digest": "sha256:fcddba91b555d9bf14fa1219b5a0f9cfcb273a4dade03f216eeffe2d1927c86b",
+      "image": "ghcr.io/posthog/posthog-node@sha256:fcddba91b555d9bf14fa1219b5a0f9cfcb273a4dade03f216eeffe2d1927c86b",
+      "revision": "df1ac54c7f266f106f6c5a0ce15fd801c95e6454",
       "source": "https://github.com/PostHog/posthog"
     },
     "personhog-replica": {
-      "createdAt": "2026-12-04T17:31:01.285891Z",
-      "digest": "sha256:698836ac888c36519fab9f00a34fc519c5de0b669624b980cc68cef3bfbd7069",
-      "image": "ghcr.io/posthog/posthog/personhog-replica@sha256:698836ac888c36519fab9f00a34fc519c5de0b669624b980cc68cef3bfbd7069",
-      "revision": "a3866d5d8dbfd24addc5e0d6664f90c65bced3cf",
+      "createdAt": "2026-12-05T12:40:06.322624395Z",
+      "digest": "sha256:472e8a74ccce075745c2ccd9c5c9433306a789bfd934de64b99909facef2a475",
+      "image": "ghcr.io/posthog/posthog/personhog-replica@sha256:472e8a74ccce075745c2ccd9c5c9433306a789bfd934de64b99909facef2a475",
+      "revision": "cde3e1d4695ba22b44c4b63f6e7ef3f1ae044850",
       "source": "https://github.com/PostHog/posthog"
     },
     "personhog-router": {
       "createdAt": "2026-12-04T17:30:58.023326153Z",
-      "digest": "sha256:e3e9053442c6f342d3f583664b1dd7dcf1e4768ee5bbf0dba676f0b70e414855",
-      "image": "ghcr.io/posthog/posthog/personhog-router@sha256:e3e9053442c6f342d3f583664b1dd7dcf1e4768ee5bbf0dba676f0b70e414855",
-      "revision": "a3866d5d8dbfd24addc5e0d6664f90c65bced3cf",
+      "digest": "sha256:04bf803c88e3975d0458c6e77fe702d6fe18c5495ab258b6077780940256c1f4",
+      "image": "ghcr.io/posthog/posthog/personhog-router@sha256:04bf803c88e3975d0458c6e77fe702d6fe18c5495ab258b6077780940256c1f4",
+      "revision": "df1ac54c7f266f106f6c5a0ce15fd801c95e6454",
       "source": "https://github.com/PostHog/posthog"
     },
     "property-defs-rs": {
-      "createdAt": "2026-12-04T20:39:19.671918103Z",
-      "digest": "sha256:ccaad9e5ad837bd0b2085086338e1d7bc26f7440bc259a3eba9852422b0e3dd5",
-      "image": "ghcr.io/posthog/posthog/property-defs-rs@sha256:ccaad9e5ad837bd0b2085086338e1d7bc26f7440bc259a3eba9852422b0e3dd5",
-      "revision": "a3866d5d8dbfd24addc5e0d6664f90c65bced3cf",
+      "createdAt": "2026-12-05T12:40:53.328555551Z",
+      "digest": "sha256:95b576163132d9027b4e74926e0eb712d3776ce72ee403bbd9f9136efbb7c7f1",
+      "image": "ghcr.io/posthog/posthog/property-defs-rs@sha256:95b576163132d9027b4e74926e0eb712d3776ce72ee403bbd9f9136efbb7c7f1",
+      "revision": "cde3e1d4695ba22b44c4b63f6e7ef3f1ae044850",
       "source": "https://github.com/PostHog/posthog"
     },
     "sqlx-migrate": {
       "createdAt": "2026-11-26T17:39:41.25797485Z",
-      "digest": "sha256:7ae33bcaa4102f51ae7e41981a0631eb0619168ad9cacc7503b9a40073caf43d",
-      "image": "ghcr.io/posthog/posthog/sqlx-migrate@sha256:7ae33bcaa4102f51ae7e41981a0631eb0619168ad9cacc7503b9a40073caf43d",
-      "revision": "a3866d5d8dbfd24addc5e0d6664f90c65bced3cf",
+      "digest": "sha256:d98f0060a923699a9aa41c0ede754ac86c489d10b9158a14b5a2c82ba9850037",
+      "image": "ghcr.io/posthog/posthog/sqlx-migrate@sha256:d98f0060a923699a9aa41c0ede754ac86c489d10b9158a14b5a2c82ba9850037",
+      "revision": "df1ac54c7f266f106f6c5a0ce15fd801c95e6454",
       "source": "https://github.com/PostHog/posthog"
     }
   },
@@ -100,8 +100,8 @@
       "source": "https://github.com/PostHog/posthog"
     }
   },
-  "resolvedAt": "2026-12-05T02:25:41.104Z",
+  "resolvedAt": "2026-12-06T02:26:27.932Z",
   "schemaVersion": 1,
-  "upstreamCommit": "de940d251633b3cace7934a28c447590bb623bf8",
+  "upstreamCommit": "fdcdc078d73b857729615a0c40548ce34c760679",
   "upstreamRepository": "PostHog/posthog"
 }
