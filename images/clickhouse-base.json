@@ -1,4 +1,4 @@
 {
-  "version": "26.6.2.158",
-  "image": "docker.io/clickhouse/clickhouse-server@sha256:95f7cbf466dba734947775eb74808a13a3558e4398666ea6b1d992af85b9740d"
+  "version": "26.9.5.2-posthog-c73aad4ad67d",
+  "image": "ghcr.io/posthog/clickhouse-posthog@sha256:feac30bb98c5e66f70c88ecfa2669018ac96d251c1ac54960177500970543138"
 }
