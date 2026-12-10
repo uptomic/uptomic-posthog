@@ -1,16 +1,16 @@
 {
   "candidateImages": {
-    "mcp": "ghcr.io/uptomic/posthog-railway/mcp:sha-29e3a8ed2227"
+    "mcp": "ghcr.io/uptomic/posthog-railway/mcp:sha-91bf421c3992"
   },
   "supportingImages": {
     "gateway": "docker.io/library/caddy@sha256:5f5c8640aae01df9654968d946d8f1a56c497f1dd5c5cda4cf95ab7c14d58648"
   },
   "officialImages": {
     "main": {
-      "createdAt": "2026-12-09T01:56:27.791785231Z",
-      "digest": "sha256:2610d74cefb59c07131b5b3de4200e741d4aaa7f96a1a1dcb9d4a5211bcf4112",
-      "image": "ghcr.io/posthog/posthog@sha256:2610d74cefb59c07131b5b3de4200e741d4aaa7f96a1a1dcb9d4a5211bcf4112",
-      "revision": "00b2ab16f8e04c5a13ff3eba12c67cda0a076424",
+      "createdAt": "2026-12-09T03:48:18.76431231Z",
+      "digest": "sha256:0ac82b6b0ade642cb2cc4716db58d28934d33cfc6205abdbe513cbd11cbc642d",
+      "image": "ghcr.io/posthog/posthog@sha256:0ac82b6b0ade642cb2cc4716db58d28934d33cfc6205abdbe513cbd11cbc642d",
+      "revision": "91bf421c3992a75773e7b2a5194978f76b57fa22",
       "source": "https://github.com/PostHog/posthog"
     },
     "capture": {
@@ -100,8 +100,8 @@
       "source": "https://github.com/PostHog/posthog"
     }
   },
-  "resolvedAt": "2026-12-09T02:26:21.875Z",
+  "resolvedAt": "2026-12-10T02:32:25.570Z",
   "schemaVersion": 1,
-  "upstreamCommit": "29e3a8ed2227ef6212f4e8b26ecde31e3d34e6c2",
+  "upstreamCommit": "91bf421c3992a75773e7b2a5194978f76b57fa22",
   "upstreamRepository": "PostHog/posthog"
 }
