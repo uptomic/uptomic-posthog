@@ -123,8 +123,7 @@ caller nor URL specifies a family or alternate host/path. Public hosts and expli
 remain unchanged. No global DNS override, public Valkey endpoint or runtime filesystem
 patch is part of this design.
 
-The same overlay adds one error listener to the Janitor's own PostgreSQL pool, as described below.
-The build fails on an unexpected upstream revision, client-library version, or guarded constructor
+The build fails on an unexpected upstream revision, ioredis version, or guarded constructor
 function. Base-image and overlay-file fingerprints identify the resulting candidate, and all
 five Node roles consume that same immutable candidate digest. Upstream commands and entrypoints
 remain inherited. A future upstream fix or constructor change requires review of this one
@@ -138,25 +137,22 @@ alone establishes production readiness.
 
 ## Janitor idle PostgreSQL connections
 
-At the locked Node revision, `CyclotronV2Janitor` constructs a raw `pg.Pool` without an `error`
-listener, unlike the existing shared `createPostgresPool` owner. The exact compiled module resolves
-`pg 8.10.0` and `pg-pool 3.6.0`. When an idle connection drops, pg-pool removes that client and then
-emits an error; without a listener it becomes an uncaught process error.
-[Pool error semantics](https://node-postgres.com/apis/pool#error)
+Through upstream revision `4167780b3bc0` (the 2026-10-09 candidate), `CyclotronV2Janitor` built a raw
+`pg.Pool` without an `error` listener. When an idle connection dropped, pg-pool removed that client
+and then emitted an error that became an uncaught process error, so the overlay added a pool-local
+listener. [Pool error semantics](https://node-postgres.com/apis/pool#error)
 
-The existing `images/node` compatibility owner guards the exact Janitor constructor and both client
-versions before adding its pool-local error listener. It logs a fixed Janitor event and bounded
-SQLSTATE only, never the error/client object, message or database URL. The pool can obtain a new
-connection on its next query. Active-query errors still reject, cleanup failures keep their existing
-handling, and no statement retry, process-wide exception handler or restart-policy change is added.
-The error-bearing lifecycle shutdown exits with code one; this differs from Plugins' separately
-documented Redis SIGTERM/exit-zero path. Do not change Janitor to `ALWAYS` to hide a crash loop.
+Upstream now builds the Janitor pool through `createCyclotronPool`, which attaches pool and client
+`error` listeners, counts dropped clients and logs a warning. The overlay no longer patches the
+Janitor. Upstream's warning includes `String(error)`, a PostgreSQL message rather than the
+connection URL. Active-query errors still reject and no process-wide exception handler or
+restart-policy change is involved. Do not change Janitor to `ALWAYS` to hide a crash loop.
 
 Exact-image verification instantiates the actual compiled Janitor class against a disposable
 PostgreSQL database on an internal Docker network, without host ports or persistent storage. It
 terminates only the backend identified by the fixture's PID, application name, database and idle
-state: the official base must exhibit the unhandled pool error and exit one; the candidate must
-remain in the same process, evict the old client and query through a new backend. A second termination
+state: both the official base and the candidate must remain in the same process, evict the old
+client and query through a new backend. A second termination
 during a fixture query must still reject that query and permit a subsequent query. All probes have
 hard deadlines and remove only their owned containers. Production acceptance still requires sustained
 same-instance health and increasing Janitor cleanup-run counters; this fix does not diagnose why the

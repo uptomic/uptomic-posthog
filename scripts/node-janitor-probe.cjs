@@ -18,14 +18,16 @@ async function worker() {
   const { CyclotronV2Janitor } = require("/code/nodejs/dist/cdp/services/cyclotron-v2/janitor.js");
   const janitor = new CyclotronV2Janitor({ pool: { dbUrl: url, maxConnections: 1, idleTimeoutMs: 30000 } });
   const pool = janitor.pool;
-  assert.equal(janitorRequire("pg/package.json").version, "8.10.0");
-  assert.equal(pool.listenerCount("error"), mode === "overlay" ? 1 : 0);
+  // Upstream createCyclotronPool owns exactly one pool error listener.
+  assert.equal(pool.listenerCount("error"), 1);
   const first = await pool.query("SELECT pg_backend_pid() AS pid");
   assert.equal(pool.idleCount, 1);
   process.send({ type: "idle-ready", pid: first.rows[0].pid });
   // Observe removal only, never add an error/uncaughtException listener here:
   // the baseline must exercise the actual unhandled idle-pool error path.
-  pool.on("remove", () => process.send({ type: "removed" }));
+  // pg-pool 3.14 can emit "remove" for the final client after janitor.stop()
+  // and process.disconnect(); only report while the proof is listening.
+  pool.on("remove", () => { if (process.connected) process.send({ type: "removed" }); });
   process.on("message", async (message) => {
     try {
       if (message === "recover") {
@@ -73,7 +75,7 @@ async function proof() {
     stage = label;
     while (!predicate()) {
       if (Date.now() > deadline) throw new Error(`JANITOR_PROOF_TIMEOUT:${label}`);
-      if (exit !== undefined) throw new Error(`JANITOR_UNEXPECTED_EXIT:${exit}:${label}`);
+      if (exit !== undefined) throw new Error(`JANITOR_UNEXPECTED_EXIT:${exit}:${label}:${stderr.slice(-1000)}`);
       await delay(20);
     }
   }
@@ -97,40 +99,28 @@ async function proof() {
       [pid, applicationName],
     );
     assert.deepEqual(terminated.rows, [{ terminated: true }]);
-    if (mode === "baseline") {
-      // Wait directly: an early worker exit is the expected result only after
-      // the proved idle backend termination and its exact PostgreSQL error.
-      while (exit === undefined && Date.now() < deadline) await delay(20);
-      stage = "baseline-fatal-idle-error";
-      assert.equal(exit, 1);
-      assert.match(stderr, /57P01/);
-      assert.match(stderr, /Unhandled 'error' event/);
-      assert.ok(!stderr.includes("JANITOR_WORKER_ASSERTION"));
-      console.log("Janitor baseline: real idle backend termination causes unhandled pool error and exit 1");
-    } else {
-      await waitFor(() => has("removed"), "idle-client-eviction");
-      await delay(50); // let the same error event finish before sending recovery
-      assert.equal(exit, undefined);
-      child.send("recover");
-      await waitFor(() => has("recovered"), "new-backend-query");
-      child.send("active");
-      await waitFor(() => has("active-started"), "active-query-started");
-      const activePid = has("recovered").pid;
-      // Confirm the fixture query is active before terminating its own backend.
-      let active = false;
-      while (!active && Date.now() < deadline) {
-        const result = await admin.query("SELECT state, query FROM pg_stat_activity WHERE pid=$1 AND application_name=$2", [activePid, applicationName]);
-        active = result.rows[0]?.state === "active" && result.rows[0]?.query === "SELECT pg_sleep(10)";
-        if (!active) await delay(20);
-      }
-      assert.ok(active);
-      const killed = await admin.query("SELECT pg_terminate_backend(pid) AS terminated FROM pg_stat_activity WHERE pid=$1 AND application_name = $2 AND datname=current_database() AND state='active'", [activePid, applicationName]);
-      assert.deepEqual(killed.rows, [{ terminated: true }]);
-      await waitFor(() => has("active-rejected-and-recovered"), "active-query-rejection-and-recovery");
-      while (exit === undefined && Date.now() < deadline) await delay(20);
-      assert.equal(exit, 0);
-      console.log("Janitor overlay: same process survives idle disconnect, gets a new backend, preserves active-query rejection and recovers again");
+    await waitFor(() => has("removed"), "idle-client-eviction");
+    await delay(50); // let the same error event finish before sending recovery
+    assert.equal(exit, undefined);
+    child.send("recover");
+    await waitFor(() => has("recovered"), "new-backend-query");
+    child.send("active");
+    await waitFor(() => has("active-started"), "active-query-started");
+    const activePid = has("recovered").pid;
+    // Confirm the fixture query is active before terminating its own backend.
+    let active = false;
+    while (!active && Date.now() < deadline) {
+      const result = await admin.query("SELECT state, query FROM pg_stat_activity WHERE pid=$1 AND application_name=$2", [activePid, applicationName]);
+      active = result.rows[0]?.state === "active" && result.rows[0]?.query === "SELECT pg_sleep(10)";
+      if (!active) await delay(20);
     }
+    assert.ok(active);
+    const killed = await admin.query("SELECT pg_terminate_backend(pid) AS terminated FROM pg_stat_activity WHERE pid=$1 AND application_name = $2 AND datname=current_database() AND state='active'", [activePid, applicationName]);
+    assert.deepEqual(killed.rows, [{ terminated: true }]);
+    await waitFor(() => has("active-rejected-and-recovered"), "active-query-rejection-and-recovery");
+    while (exit === undefined && Date.now() < deadline) await delay(20);
+    assert.equal(exit, 0, `JANITOR_WORKER_EXIT:${stderr.slice(-1500)}`);
+    console.log(`Janitor ${mode}: same process survives idle disconnect, gets a new backend, preserves active-query rejection and recovers again`);
   } finally {
     if (child && exit === undefined) child.kill("SIGKILL");
     await admin.end();
