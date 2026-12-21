@@ -26,6 +26,15 @@ const browserlessClientEnvironment = {
   HEATMAP_BROWSERLESS_TOKEN: "${{Browserless.TOKEN}}",
 };
 
+// Node roles reach Redis by Railway reference, never by a resolved private address.
+// A copied IPv6 literal broke ingestion when Redis redeployed on 2026-12-05; the
+// guarded Node overlay already connects to `.railway.internal` hostnames over IPv6.
+export const nodeRedisReference = "${{Redis.REDIS_URL}}";
+const nodeRedisEnvironment = {
+  REDIS_URL: nodeRedisReference,
+  CDP_REDIS_HOST: nodeRedisReference,
+};
+
 export function buildRailwayPlan(candidate: CandidateRelease, lock: PosthogLock) {
   assertCandidateMatchesLock(candidate, lock);
   return {
@@ -93,16 +102,19 @@ export function buildRailwayPlan(candidate: CandidateRelease, lock: PosthogLock)
       port: 6738,
       healthcheckPath: "/_health",
       restartPolicyType: "ALWAYS",
+      environment: nodeRedisEnvironment,
     },
     "posthog-ingestion": {
       image: candidate.images.node,
       // Capture always routes AI events to a dedicated topic. This deployment
       // uses one worker, so it must consume the AI lane as well as analytics.
       pluginServerMode: "ingestion-v2-combined",
+      environment: nodeRedisEnvironment,
     },
     "Recordings Blob Ingestion V2": {
       image: candidate.images.node,
       pluginServerMode: "recordings-blob-ingestion-v2",
+      environment: nodeRedisEnvironment,
     },
     Browserless: {
       // Same release as the pinned upstream hobby stack; private access only.
@@ -159,6 +171,7 @@ export function buildRailwayPlan(candidate: CandidateRelease, lock: PosthogLock)
       port: 6738,
       healthcheckPath: "/_health",
       environment: {
+        ...nodeRedisEnvironment,
         ERROR_TRACKING_CYMBAL_BASE_URL: "http://${{Cymbal.RAILWAY_PRIVATE_DOMAIN}}:3305",
         ERROR_TRACKING_CONSUMER_CONSUME_TOPIC: "error_tracking_events",
       },
@@ -166,11 +179,12 @@ export function buildRailwayPlan(candidate: CandidateRelease, lock: PosthogLock)
     "Recording API": {
       image: candidate.images.node,
       pluginServerMode: "recording-api",
-      environment: { SESSION_RECORDING_API_REDIS_HOST: "${{REDIS_URL}}" },
+      environment: { ...nodeRedisEnvironment, SESSION_RECORDING_API_REDIS_HOST: "${{REDIS_URL}}" },
     },
     "Cyclotron V2 Janitor": {
       image: candidate.images.node,
       pluginServerMode: "cdp-cyclotron-v2-janitor",
+      environment: nodeRedisEnvironment,
     },
     "Feature Flags": {
       image: lock.officialImages["feature-flags"].image,
@@ -287,6 +301,7 @@ export function buildRailwayPlan(candidate: CandidateRelease, lock: PosthogLock)
       "CAPTURE_REPLAY_INTERNAL_URL must point to Replay Capture",
     ],
     nodeServices: [
+      "REDIS_URL and CDP_REDIS_HOST must be the ${{Redis.REDIS_URL}} reference, never a resolved private IP: a Redis redeploy changes its address",
       "Use the candidate Node overlay, which selects numeric family=0 only for Railway private Redis URLs without an explicit family/host/path override",
       "CDP_VALKEY_HOST and CDP_VALKEY_PORT must point to the dedicated Valkey-compatible service",
       "CDP_VALKEY_HOST and CDP_VALKEY_READER_HOST must be credential-free Redis endpoint URLs; use CDP_VALKEY_PASSWORD separately because the locked source logs the host settings verbatim",
