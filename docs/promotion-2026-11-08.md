@@ -263,3 +263,6 @@ returned 200.
    pre-window backup and deletes the previous manual backup after acceptance.
 6. Production Node roles carry production Redis's literal IPv6 address in `REDIS_URL` and
    `CDP_REDIS_HOST`. It works, but a Redis redeploy that changes its address would break them.
+   **Resolved 2026-12-21** after it caused a 16-day ingestion outage; see
+   [the incident record](incident-2026-12-05-ingestion.md). Every Node role now uses the
+   `${{Redis.REDIS_URL}}` reference, and the plan's tests reject a resolved private address.

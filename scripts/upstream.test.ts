@@ -247,6 +247,8 @@ describe("PostHog release bundle ownership", () => {
 
   test("uses Recording API's complete working Redis URL instead of a bare private host", () => {
     expect(railwayPlan.services["Recording API"].environment).toEqual({
+      REDIS_URL: "${{Redis.REDIS_URL}}",
+      CDP_REDIS_HOST: "${{Redis.REDIS_URL}}",
       SESSION_RECORDING_API_REDIS_HOST: "${{REDIS_URL}}",
     });
     const wiring = railwayPlan.requiredWiring.recordingApiService.join(" ");
@@ -254,6 +256,36 @@ describe("PostHog release bundle ownership", () => {
     expect(wiring).toContain("overlay enables IPv6-only private Redis URL hostnames");
     expect(wiring).toContain("Do not append ?family=6");
     expect(railwayPlan.services["Recording API"].image).toBe(candidateFixture.images.node);
+  });
+
+  test("connects every Node role to Redis by Railway reference so a Redis redeploy cannot strand it", () => {
+    const nodeRoles = Object.entries(railwayPlan.services).filter(
+      ([, service]) => service.image === candidateFixture.images.node,
+    );
+    expect(nodeRoles.map(([name]) => name).sort()).toEqual([
+      "Cyclotron V2 Janitor",
+      "Error Tracking Ingestion",
+      "Plugins",
+      "Recording API",
+      "Recordings Blob Ingestion V2",
+      "posthog-ingestion",
+    ]);
+    for (const [, service] of nodeRoles) {
+      const environment = (service as { environment?: Record<string, string> }).environment;
+      expect(environment?.REDIS_URL).toBe("${{Redis.REDIS_URL}}");
+      expect(environment?.CDP_REDIS_HOST).toBe("${{Redis.REDIS_URL}}");
+    }
+    expect(railwayPlan.requiredWiring.nodeServices.join(" ")).toContain("never a resolved private IP");
+  });
+
+  test("never pins a service to a resolved private network address", () => {
+    const privateAddress = /\[?fd[0-9a-f]{2}:[0-9a-f]{0,4}:|\b(?:10|100|172|192\.168)\.\d{1,3}\.\d{1,3}/i;
+    for (const [name, service] of Object.entries(railwayPlan.services)) {
+      const environment = (service as { environment?: Record<string, string> }).environment ?? {};
+      for (const [key, value] of Object.entries(environment)) {
+        expect({ name, key, pinned: privateAddress.test(value) }).toEqual({ name, key, pinned: false });
+      }
+    }
   });
 
   test("rejects a missing or stale Node overlay instead of falling back to official Node", () => {
